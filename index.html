@@ -35,10 +35,12 @@
             --modal-bg: #ffffff;
             --modal-shadow: 0 30px 60px rgba(0,0,0,0.3);
             --footer-color: #95a5a6;
+            --btn-clear-history: #c0392b;
+            --btn-clear-history-hover: #e74c3c;
         }
 
         /* ============================================================
-           TEMA ESCURO (aplicado com a classe .dark-mode no body)
+           TEMA ESCURO
            ============================================================ */
         body.dark-mode {
             --bg-body: #1e1e2f;
@@ -67,6 +69,8 @@
             --modal-bg: #2c2c3e;
             --modal-shadow: 0 30px 60px rgba(0,0,0,0.7);
             --footer-color: #7f8c8d;
+            --btn-clear-history: #e74c3c;
+            --btn-clear-history-hover: #ff6b6b;
         }
 
         /* ============================================================
@@ -89,7 +93,6 @@
             color: var(--text-primary);
         }
 
-        /* Cabeçalho com título e botão de tema */
         .header {
             display: flex;
             align-items: center;
@@ -135,14 +138,20 @@
         }
 
         /* ============================================================
-           BARRA DE FERRAMENTAS (todos os botões estarão aqui)
+           BARRA DE FERRAMENTAS – agora em duas linhas
            ============================================================ */
         .toolbar {
             display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+        .toolbar-row {
+            display: flex;
             gap: 12px;
             flex-wrap: wrap;
-            margin-bottom: 30px;
             justify-content: center;
+            align-items: center;
         }
         .toolbar input {
             padding: 10px 16px;
@@ -172,29 +181,40 @@
         .toolbar button:active {
             transform: scale(0.96);
         }
-        .toolbar .btn-add {
+        .btn-add {
             background: var(--btn-primary);
         }
-        .toolbar .btn-add:hover {
+        .btn-add:hover {
             background: var(--btn-primary-hover);
         }
-        .toolbar .btn-danger {
+        .btn-danger {
             background: var(--btn-danger);
         }
-        .toolbar .btn-danger:hover {
+        .btn-danger:hover {
             background: var(--btn-danger-hover);
         }
-        .toolbar .btn-success {
+        .btn-success {
             background: var(--btn-success);
         }
-        .toolbar .btn-success:hover {
+        .btn-success:hover {
             background: var(--btn-success-hover);
         }
-        .toolbar .btn-find {
+        .btn-find {
             background: var(--btn-find);
         }
-        .toolbar .btn-find:hover {
+        .btn-find:hover {
             background: var(--btn-find-hover);
+        }
+
+        /* Botão de limpar histórico – separado e com borda */
+        .btn-clear-history {
+            background: var(--btn-clear-history);
+            border: 2px solid #e74c3c !important;
+            box-shadow: 0 0 0 1px rgba(231, 76, 60, 0.3);
+            margin-left: 10px;
+        }
+        .btn-clear-history:hover {
+            background: var(--btn-clear-history-hover);
         }
 
         /* ============================================================
@@ -213,24 +233,23 @@
             box-shadow: var(--card-shadow);
             text-align: center;
             transition: transform 0.2s, box-shadow 0.2s, background 0.3s;
-            cursor: grab;
+            cursor: pointer; /* agora o card todo é clicável */
             position: relative;
             display: flex;
             flex-direction: column;
             align-items: center;
             border: 1px solid var(--card-border);
+            user-select: none;
         }
         .card:hover {
             transform: translateY(-4px);
             box-shadow: var(--card-shadow-hover);
         }
-        .card:active {
-            cursor: grabbing;
-        }
         .card .icon {
             font-size: 36px;
             margin-bottom: 8px;
             line-height: 1;
+            pointer-events: none;
         }
         .card .title {
             font-weight: 600;
@@ -238,6 +257,7 @@
             color: var(--text-primary);
             word-break: break-word;
             margin-bottom: 4px;
+            pointer-events: none;
         }
         .card .url {
             font-size: 11px;
@@ -247,6 +267,7 @@
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
+            pointer-events: none;
         }
         .card .actions {
             margin-top: 12px;
@@ -254,6 +275,7 @@
             gap: 8px;
             flex-wrap: wrap;
             justify-content: center;
+            pointer-events: none; /* evita que o clique no card seja capturado pelos botões */
         }
         .card .actions button {
             border: none;
@@ -264,6 +286,7 @@
             cursor: pointer;
             transition: 0.2s;
             color: #2c3e50;
+            pointer-events: auto; /* restaura o clique nos botões */
         }
         body.dark-mode .card .actions button {
             background: #3a3a4e;
@@ -291,6 +314,7 @@
             color: var(--text-muted);
             cursor: grab;
             user-select: none;
+            pointer-events: auto; /* permite arrastar */
         }
         .card .drag-handle:active {
             cursor: grabbing;
@@ -393,9 +417,6 @@
             background: #4a4a5e;
         }
 
-        /* ============================================================
-           RODAPÉ
-           ============================================================ */
         footer {
             margin-top: 40px;
             font-size: 13px;
@@ -409,9 +430,6 @@
             text-decoration: underline;
         }
 
-        /* ============================================================
-           RESPONSIVIDADE
-           ============================================================ */
         @media (max-width: 500px) {
             .grid {
                 grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
@@ -425,6 +443,13 @@
             }
             .theme-toggle span {
                 display: none;
+            }
+            .toolbar-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .toolbar input {
+                flex: 1 1 auto;
             }
         }
     </style>
@@ -443,15 +468,22 @@
     <div class="container">
         <!-- ========== BARRA DE FERRAMENTAS ========== -->
         <div class="toolbar">
-            <input type="text" id="newTitle" placeholder="Nome (ex: GitHub)" />
-            <input type="text" id="newUrl" placeholder="URL (ex: https://github.com)" />
-            <button id="addBtn" class="btn-add">➕ Adicionar</button>
-            <button id="resetBtn" class="btn-danger">🗑️ Resetar todos</button>
-            <button id="exportBtn" class="btn-success">📤 Exportar</button>
-            <button id="importBtn" class="btn-success">📥 Importar</button>
-            <input type="file" id="fileInput" accept=".json" style="display:none" />
-            <!-- NOVO BOTÃO FIND IN PAGE -->
-            <button id="findBtn" class="btn-find">🔍 Find in Page</button>
+            <!-- Linha 1: campos de entrada -->
+            <div class="toolbar-row">
+                <input type="text" id="newTitle" placeholder="Nome (ex: GitHub)" />
+                <input type="text" id="newUrl" placeholder="URL (ex: https://github.com)" />
+            </div>
+            <!-- Linha 2: botões -->
+            <div class="toolbar-row">
+                <button id="addBtn" class="btn-add">➕ Adicionar</button>
+                <button id="resetBtn" class="btn-danger">🗑️ Resetar todos</button>
+                <button id="exportBtn" class="btn-success">📤 Exportar</button>
+                <button id="importBtn" class="btn-success">📥 Importar</button>
+                <input type="file" id="fileInput" accept=".json" style="display:none" />
+                <button id="findBtn" class="btn-find">🔍 Find in Page</button>
+                <!-- Botão separado para limpar histórico (localStorage) -->
+                <button id="clearHistoryBtn" class="btn-clear-history" title="Limpa todos os dados salvos localmente (atalhos, tema, etc.)">🧹 Limpar histórico</button>
+            </div>
         </div>
 
         <!-- ========== GRID DE ATALHOS ========== -->
@@ -499,6 +531,7 @@
             const importBtn = document.getElementById('importBtn');
             const fileInput = document.getElementById('fileInput');
             const findBtn = document.getElementById('findBtn');
+            const clearHistoryBtn = document.getElementById('clearHistoryBtn');
 
             const modal = document.getElementById('editModal');
             const editTitle = document.getElementById('editTitle');
@@ -533,18 +566,14 @@
                 applyTheme(isDark ? 'light' : 'dark');
             }
 
-            // Carregar tema salvo
             let savedTheme = 'light';
             try {
                 savedTheme = localStorage.getItem('theme') || 'light';
             } catch (e) {}
             applyTheme(savedTheme);
 
-            // Evento do botão
             if (themeToggle) {
                 themeToggle.addEventListener('click', toggleTheme);
-            } else {
-                console.error('Botão de tema não encontrado!');
             }
 
             // =========================================================
@@ -559,7 +588,6 @@
                         shortcuts = [];
                     }
                 } else {
-                    // Dados iniciais de exemplo
                     shortcuts = [
                         { title: 'Google', url: 'https://www.google.com', icon: '🌐' },
                         { title: 'YouTube', url: 'https://www.youtube.com', icon: '▶️' },
@@ -588,7 +616,7 @@
                 let html = '';
                 shortcuts.forEach((item, index) => {
                     html += `
-                        <div class="card" draggable="true" data-index="${index}">
+                        <div class="card" draggable="true" data-index="${index}" data-url="${escapeHtml(item.url)}">
                             <div class="drag-handle" title="Arrastar para reordenar">⠿</div>
                             <div class="icon">${item.icon || '🔗'}</div>
                             <div class="title">${escapeHtml(item.title)}</div>
@@ -601,6 +629,21 @@
                     `;
                 });
                 grid.innerHTML = html;
+
+                // Adiciona evento de clique no card para abrir a URL
+                grid.querySelectorAll('.card').forEach(card => {
+                    card.addEventListener('click', function(e) {
+                        // Ignora se o clique foi no drag-handle ou em botões (que já tratam com stopPropagation)
+                        const target = e.target;
+                        if (target.closest('.drag-handle') || target.closest('.actions button')) {
+                            return;
+                        }
+                        const url = this.dataset.url;
+                        if (url) {
+                            window.open(url, '_blank');
+                        }
+                    });
+                });
 
                 // Eventos dos botões de editar/remover
                 grid.querySelectorAll('.edit-btn').forEach(btn => {
@@ -822,12 +865,26 @@
             // 11. FIND IN PAGE (bookmarklet)
             // =========================================================
             function findInPage() {
-                // Código do bookmarklet "Find in Page" (Vais Salikhov, v2.0)
                 eval(atob('KGZ1bmN0aW9uKCl7dmFyIGRhdGUgPSAobmV3IERhdGUoKSAtIDApO3ZhciBuYW1lID0gImZpbmRpbmciICsgZGF0ZTt2YXIgd3JhcCA9ICJ3cmFwcGVyIiArIGRhdGU7dmFyIGZpbmQgPSBmdW5jdGlvbihzKXtzID0gKHByb21wdCgiXHUyNjA1IEZpbmQgSW4gUGFnZSBcdTI2MDUiLCBzIHx8ICIiKSB8fCAiIikucmVwbGFjZSgvXlxzKihcUyooXHMrXFMrKSopXHMqJC8sICIkMSIpO2lmICghcykgcmV0dXJuO2lmIChzLmxlbmd0aCA9PSAxICYmICFjb25maXJtKCJcIiIgKyBzICsgIlwiIGlzIHRvbyBzaG9ydCAtIGl0IG1heSB0YWtlIHRvbyBsb25nIGFuZCBmaW5kIHRvbyBtYW55IG1hdGNoZXMuIEFyZSB5b3Ugc3VyZT8iKSl7ZmluZChzKTsgcmV0dXJuO31maW5kLnMgPSBzO2luaXQoKTt2YXIgciA9IG5ldyBSZWdFeHAoIigiK3Muc3BsaXQoIiIpLm1hcChmdW5jdGlvbihjKXtyZXR1cm4gIlxcdSIrKCIwMDAwIitjLmNoYXJDb2RlQXQoMCkudG9TdHJpbmcoMTYpKS5zbGljZSgtNCk7fSkuam9pbigiIikrIikiLCAiZ2kiKTt2YXIgcCA9ICc8JyArIG5hbWUgKyAnIHN0eWxlPSJiYWNrZ3JvdW5kLWNvbG9yOnllbGxvdzsiPiQxPC8nICsgbmFtZSArICc+Jzt2YXIgeCA9IGRvY3VtZW50LmV2YWx1YXRlKCcuLy90ZXh0KClbbm9ybWFsaXplLXNwYWNlKC4pICE9ICIiXScsIGRvY3VtZW50LmJvZHksIG51bGwsIFhQYXRoUmVzdWx0Lk9SREVSRURfTk9ERV9TTkFQU0hPVF9UWVBFLCBudWxsKTtmb3IgKHZhciBpID0gMCwgbiA9IHguc25hcHNob3RMZW5ndGg7IGkgPCBuOyBpKyspe3ZhciB0ID0geC5zbmFwc2hvdEl0ZW0oaSk7aWYgKHQuZGF0YS5zZWFyY2gocikgPT0gLTEpIGNvbnRpbnVlO3ZhciBlID0gZG9jdW1lbnQuY3JlYXRlRWxlbWVudCh3cmFwKTtlLmlubmVySFRNTCA9IHQuZGF0YS5yZXBsYWNlKHIsIHApO3QucGFyZW50Tm9kZS5yZXBsYWNlQ2hpbGQoZSwgdCk7fXZhciBwbiwgX3BuLCBfaXY7Zm9yICh2YXIgeSA9IGRvY3VtZW50LmdldEVsZW1lbnRzQnlUYWdOYW1lKG5hbWUpLCBpID0gMCwgbiA9IHkubGVuZ3RoOyBpIDwgbjsgaSsrKSB7dmFyIGUgPSB5Lml0ZW0oaSk7aWYgKCFlKSBjb250aW51ZTtwbiA9IGUucGFyZW50Tm9kZTtpZiAoIShfcG4gJiYgX3BuLmlzU2FtZU5vZGUocG4pKSkge19wbiA9IHBuO19pdiA9ICghcG4ub2Zmc2V0V2lkdGggfHwgIXBuLm9mZnNldEhlaWdodCB8fCB3aW5kb3cuZ2V0Q29tcHV0ZWRTdHlsZShwbiwgbnVsbCkudmlzaWJpbGl0eSA9PSAiaGlkZGVuIik7fWlmICghX2l2KSBmaW5kLmEucHVzaChlKTt9aWYgKGZpbmQuYS5sZW5ndGggPT09IDApIHtpZiAoY29uZmlybSgiTm8gbWF0Y2hlcyBmb3VuZCBmb3IgXCIiICsgcyArICJcIi5cblRyeSBhZ2Fpbj8iKSkgZmluZChzKTt9IGVsc2Uge2FsZXJ0KCJGb3VuZCAiICsgZmluZC5hLmxlbmd0aCArICIgbWF0Y2giICsgKGZpbmQuYS5sZW5ndGggPT0gMSA/ICIiIDogImVzIikgKyAiIGZvciBcIiIgKyBzICsgIlwiIik7bW92ZSgpO319O2ZpbmQucyA9ICIiO2ZpbmQuYSA9IFtdO2ZpbmQuaSA9IDA7dmFyIGluaXQgPSBmdW5jdGlvbigpe3ZhciBhID0gW107Zm9yICh2YXIgeSA9IGRvY3VtZW50LmdldEVsZW1lbnRzQnlUYWdOYW1lKHdyYXApLCBpID0gMCwgbiA9IHkubGVuZ3RoOyBpIDwgbjsgaSsrKSB7dmFyIGUgPSB5Lml0ZW0oaSk7IGlmIChlKSBhLnB1c2goZSk7fWZvciAodmFyIGkgPSAwLCBuID0gYS5sZW5ndGg7IGkgPCBuOyBpKyspIGFbaV0ucGFyZW50Tm9kZS5yZXBsYWNlQ2hpbGQoZG9jdW1lbnQuY3JlYXRlVGV4dE5vZGUoYVtpXS50ZXh0Q29udGVudCksIGFbaV0pO2ZpbmQuYSA9IFtdO2ZpbmQuaSA9IDA7fTt2YXIgaW5mbyA9IGZ1bmN0aW9uKCl7aWYgKGZpbmQuYS5sZW5ndGggPT09IDApIHtmaW5kKCk7IHJldHVybjt9YWxlcnQoIlxuTWF0Y2ggIiArIChmaW5kLmkgKyAxKSArICIgb2YgIiArIGZpbmQuYS5sZW5ndGggKyAiIGZvciBcIiIgKyBmaW5kLnMgKyAiXCJcblxuXHUyNjA1IEZpbmQgSW4gUGFnZSBcdTI2MDVcblx1MDBBOTIwMTAgVmFpcyBTYWxpa2hvdiwgdjIuMCIpO307dmFyIG1vdmUgPSBmdW5jdGlvbigpe3ZhciBlID0gZmluZC5hW2ZpbmQuaV07ZS5zY3JvbGxJbnRvVmlldyh0cnVlKTtlLnN0eWxlLmJhY2tncm91bmRDb2xvciA9ICJvcmFuZ2UiO3N0YWxrKCk7fTt2YXIgbmV4dCA9IGZ1bmN0aW9uKCl7aWYgKGZpbmQuYS5sZW5ndGggPT09IDApIHtmaW5kKCk7IHJldHVybjt9ZmluZC5hW2ZpbmQuaV0uc3R5bGUuYmFja2dyb3VuZENvbG9yID0gInllbGxvdyI7aWYgKGZpbmQuaSArIDEgPT0gZmluZC5hLmxlbmd0aCkge2lmIChjb25maXJtKCJSZWFjaGVkIHRoZSBib3R0b20gb2YgcGFnZS5cbkNvbnRpbnVlIGZyb20gdG9wPyIpKSBmaW5kLmkgPSAwO30gZWxzZSB7ZmluZC5pKys7fW1vdmUoKTt9O3ZhciBwcmV2ID0gZnVuY3Rpb24oKXtpZiAoZmluZC5hLmxlbmd0aCA9PT0gMCkge2ZpbmQoKTsgcmV0dXJuO31maW5kLmFbZmluZC5pXS5zdHlsZS5iYWNrZ3JvdW5kQ29sb3IgPSAieWVsbG93IjtpZiAoZmluZC5pID09PSAwKSB7aWYgKGNvbmZpcm0oIlJlYWNoZWQgdGhlIHRvcCBvZiBwYWdlLlxuQ29udGludWUgZnJvbSBib3R0b20/IikpIGZpbmQuaSA9IGZpbmQuYS5sZW5ndGggLSAxO30gZWxzZSB7ZmluZC5pLS07fW1vdmUoKTt9O3ZhciBzdGFsazsoZnVuY3Rpb24oKXt2YXIgVyA9IHdpbmRvdy5zY3JlZW4ud2lkdGg7dmFyIEggPSA1MDt2YXIgYiA9IGRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoImNhbnZhcyIpO3ZhciBzID0gYi5zdHlsZTtzLm1hcmdpbiA9IDA7cy5wYWRkaW5nID0gMDtzLmJvcmRlciA9ICJub25lIjtzLmJhY2tncm91bmQgPSAibm9uZSI7cy5kaXNwbGF5ID0gImJsb2NrIjtzLnZpc2liaWxpdHkgPSAidmlzaWJsZSI7cy5vcGFjaXR5ID0gMTtzLnBvc2l0aW9uID0gImFic29sdXRlIjtzLnpJbmRleCA9IDIxNDc0ODM2NDc7cy5sZWZ0ID0gcy50b3AgPSAwO3Mud2lkdGggID0gVyArICJweCI7cy5oZWlnaHQgPSBIICsgInB4IjtiLndpZHRoICA9IFc7Yi5oZWlnaHQgPSBIO3Mud2Via2l0VHJhbnNpdGlvblByb3BlcnR5ID0gIi13ZWJraXQtdHJhbnNmb3JtLCBvcGFjaXR5IjtzLndlYmtpdFRyYW5zaXRpb25EdXJhdGlvbiA9ICIwLjNzLCAxcyI7cy53ZWJraXRUcmFuc2Zvcm1PcmlnaW4gPSAiMCUgMCUiO3Mud2Via2l0VGFwSGlnaGxpZ2h0Q29sb3IgPSAicmdiYSgwLDAsMCwwKSI7KGZ1bmN0aW9uKCl7dmFyIGMgPSBiLmdldENvbnRleHQoIjJkIik7Yy5maWxsU3R5bGUgPSAicmdiYSgwLDAsMCwwLjUpIjtjLmZpbGxSZWN0KDAsMCxXLEgpO3ZhciBnID0gYy5jcmVhdGVMaW5lYXJHcmFkaWVudCgwLDEwLDAsNDApO2cuYWRkQ29sb3JTdG9wKDAsIiNmZmYiKTtnLmFkZENvbG9yU3RvcCgxLCIjYmJiIik7Yy5maWxsU3R5bGUgPSBnO2Muc3Ryb2tlU3R5bGUgPSAicmdiYSgwLDAsMCwwLjMpIjtjLmxpbmVXaWR0aCA9IDE7dmFyIHcgPSBXLzU7KFtmdW5jdGlvbih4LHkpe2MubW92ZVRvKHgrMTAseSsxMCk7Yy5saW5lVG8oeCsyMCx5KzIwKTtjLm1vdmVUbyh4KzIwLHkrMTApO2MubGluZVRvKHgrMTAseSsyMCk7Yy5zdHJva2UoKTt9LGZ1bmN0aW9uKHgseSl7Yy5hcmMoeCsxMyx5KzEzLDUsMCxNYXRoLlBJKjIsdHJ1ZSk7Yy5tb3ZlVG8oeCsyMSx5KzIxKTtjLmxpbmVUbyh4KzE3LHkrMTcpO2Muc3Ryb2tlKCk7fSxmdW5jdGlvbih4LHkpe2MuYXJjKHgrMTUseSs4LDEsMCxNYXRoLlBJKjIsdHJ1ZSk7Yy5tb3ZlVG8oeCsxNCx5KzE0KTtjLmxpbmVUbyh4KzE2LHkrMTQpO2MubW92ZVRvKHgrMTUseSsxNCk7Yy5saW5lVG8oeCsxNSx5KzIyKTtjLm1vdmVUbyh4KzEzLHkrMjIpO2MubGluZVRvKHgrMTcseSsyMik7Yy5zdHJva2UoKTt9LGZ1bmN0aW9uKHgseSl7Yy5tb3ZlVG8oeCsyMCx5KzEwKTtjLmxpbmVUbyh4KzYseSsxNSk7Yy5saW5lVG8oeCsyMCx5KzIwKTtjLmZpbGwoKTt9LGZ1bmN0aW9uKHgseSl7Yy5tb3ZlVG8oeCsxMCx5KzEwKTtjLmxpbmVUbyh4KzEwLHkrMjApO2MubGluZVRvKHgrMjQseSsxNSk7Yy5maWxsKCk7fV0pLmZvckVhY2goZnVuY3Rpb24oZixpKXtjLmJlZ2luUGF0aCgpO2MuYXJjKHcqaSt3LzIsSC8yLDE1LDAsTWF0aC5QSSoyLHRydWUpO2MuZmlsbCgpO2Muc3Ryb2tlKCk7Yy5zYXZlKCk7Yy5maWxsU3R5bGUgPSBjLnN0cm9rZVN0eWxlID0gInJnYmEoMCwwLDAsMC41KSI7Yy5iZWdpblBhdGgoKTtjLmxpbmVXaWR0aCA9IDM7Yy5saW5lQ2FwID0gInJvdW5kIjtmKHcqaSt3LzItMTUsMTApO2MucmVzdG9yZSgpO30pO30pKCk7dmFyIHcgPSB3aW5kb3cuaW5uZXJXaWR0aDt2YXIgaCA9IE1hdGguZmxvb3IoSCAqICh3IC8gVykpO3ZhciB4ID0gd2luZG93LnNjcm9sbFg7dmFyIHkgPSAoKHdpbmRvdy5pbm5lckhlaWdodCArIHdpbmRvdy5zY3JvbGxZKSAtIGgpO3Mud2Via2l0VHJhbnNmb3JtID0gInRyYW5zbGF0ZSgiICsgeCArICJweCwgIiArIHkgKyAicHgpIHNjYWxlKCIgKyAodyAvIFcpICArICIpIjtkb2N1bWVudC5ib2R5LmFwcGVuZENoaWxkKGIpO2IuYWRkRXZlbnRMaXN0ZW5lcigiY2xpY2siLCBmdW5jdGlvbihlKSB7dmFyIHggPSBlLmNsaWVudFggLSB3aW5kb3cuc2Nyb2xsWDt2YXIgVyA9IHdpbmRvdy5pbm5lcldpZHRoO3ZhciB3ID0gVy81O2lmICh4ID4gdyo0KSBuZXh0KCk7ZWxzZSBpZiAoeCA+IHcqMykgcHJldigpO2Vsc2UgaWYgKHggPiB3KjIpIGluZm8oKTtlbHNlIGlmICh4ID4gdykgZmluZCgpO2Vsc2Uge2lmICghY29uZmlybSgiQ2xvc2UgRmluZCBJbiBQYWdlPyIpKSByZXR1cm47cy5vcGFjaXR5ID0gMDtpbml0KCk7d2luZG93LnJlbW92ZUV2ZW50TGlzdGVuZXIoInNjcm9sbCIsIHN0YWxrLCB0cnVlKTt3aW5kb3cuc2V0VGltZW91dChmdW5jdGlvbigpe2IucGFyZW50Tm9kZS5yZW1vdmVDaGlsZChiKTt9LCAxMTAwKTt9fSwgdHJ1ZSk7c3RhbGsgPSBmdW5jdGlvbigpe3ZhciB3ID0gd2luZG93LmlubmVyV2lkdGg7dmFyIGggPSBNYXRoLmZsb29yKEggKiAodyAvIFcpKTt2YXIgeCA9IHdpbmRvdy5zY3JvbGxYO3ZhciB5ID0gKCh3aW5kb3cuaW5uZXJIZWlnaHQgKyB3aW5kb3cuc2Nyb2xsWSkgLSBoKTtzLndlYmtpdFRyYW5zZm9ybSA9ICJ0cmFuc2xhdGUoIiArICh4IC0gYi5vZmZzZXRMZWZ0KSArICJweCwgIiArICh5IC0gYi5vZmZzZXRUb3ApICsgInB4KSBzY2FsZSgiICsgKHcgLyBiLm9mZnNldFdpZHRoKSAgKyAiKSI7fTt3aW5kb3cuYWRkRXZlbnRMaXN0ZW5lcigic2Nyb2xsIiwgc3RhbGssIHRydWUpO30pKCk7ZmluZCgpO30pKCk7'));
             }
 
             // =========================================================
-            // 12. EVENTOS
+            // 12. LIMPAR HISTÓRICO (localStorage)
+            // =========================================================
+            function clearHistory() {
+                if (confirm('⚠️ Isso apagará TODOS os dados salvos localmente:\n- Todos os atalhos\n- Tema escolhido\n- Qualquer outra configuração\n\nDeseja continuar?')) {
+                    try {
+                        localStorage.clear();
+                        alert('✅ Dados locais apagados com sucesso! A página será recarregada.');
+                        location.reload();
+                    } catch (e) {
+                        alert('❌ Erro ao limpar os dados: ' + e.message);
+                    }
+                }
+            }
+
+            // =========================================================
+            // 13. EVENTOS
             // =========================================================
             addBtn.addEventListener('click', addShortcut);
             newTitle.addEventListener('keydown', (e) => { if (e.key === 'Enter') addShortcut(); });
@@ -841,6 +898,7 @@
                 }
             });
             findBtn.addEventListener('click', findInPage);
+            clearHistoryBtn.addEventListener('click', clearHistory);
 
             saveEditBtn.addEventListener('click', saveEdit);
             cancelEditBtn.addEventListener('click', closeEditModal);
@@ -857,7 +915,7 @@
             });
 
             // =========================================================
-            // 13. INICIALIZAÇÃO
+            // 14. INICIALIZAÇÃO
             // =========================================================
             loadData();
             if (shortcuts.length === 0) {
